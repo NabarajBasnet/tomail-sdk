@@ -22,6 +22,9 @@ export class Emails {
   }
 
   get(id: string) {
-    return this.#http.request<Email>("GET", `/emails/${encodeURIComponent(id)}`);
+    return this.#http.request<Email>(
+      "GET",
+      `/emails/${encodeURIComponent(id)}`,
+    );
   }
 }

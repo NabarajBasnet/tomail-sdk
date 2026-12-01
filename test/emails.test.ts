@@ -101,9 +101,7 @@ describe("errors", () => {
 
   it.each([400, 401, 403, 404, 409])("never retries %i", async (status) => {
     const fetch = fakeFetch({ status, body: { message: "no" } });
-    await expect(client(fetch).emails.send(input)).rejects.toThrow(
-      TomailError,
-    );
+    await expect(client(fetch).emails.send(input)).rejects.toThrow(TomailError);
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
@@ -119,7 +117,8 @@ describe("errors", () => {
     const fetch = fakeFetch({ error: new TypeError("fetch failed") });
     await expect(client(fetch, 0).emails.get("e1")).rejects.toMatchObject({
       type: "network",
-      message: "Could not reach Tomail at http://localhost:4000/api/v1: fetch failed",
+      message:
+        "Could not reach Tomail at http://localhost:4000/api/v1: fetch failed",
     });
   });
 });
@@ -154,11 +153,7 @@ describe("retries", () => {
   });
 
   it("gives up after maxRetries", async () => {
-    const fetch = fakeFetch(
-      { status: 500 },
-      { status: 500 },
-      { status: 500 },
-    );
+    const fetch = fakeFetch({ status: 500 }, { status: 500 }, { status: 500 });
     await expect(client(fetch).emails.get("e1")).rejects.toMatchObject({
       status: 500,
     });

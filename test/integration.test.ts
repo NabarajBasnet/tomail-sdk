@@ -6,7 +6,8 @@ const apiKey = process.env.TOMAIL_TEST_API_KEY;
 const baseUrl = process.env.TOMAIL_TEST_API_URL ?? "http://localhost:4000";
 const from = process.env.TOMAIL_TEST_FROM;
 const to = process.env.TOMAIL_TEST_TO ?? "sdk-test@example.com";
-const mailpitUrl = process.env.TOMAIL_TEST_MAILPIT_URL ?? "http://localhost:8025";
+const mailpitUrl =
+  process.env.TOMAIL_TEST_MAILPIT_URL ?? "http://localhost:8025";
 const webhookSecret = process.env.TOMAIL_TEST_WEBHOOK_SECRET;
 const webhookPort = Number(process.env.TOMAIL_TEST_WEBHOOK_PORT ?? 4556);
 
@@ -45,7 +46,9 @@ describe.runIf(apiKey && from)("against a running Tomail", () => {
 
   it("rejects a wrong API key with a clear error", async () => {
     const bad = new Tomail({ apiKey: "tm_wrong", baseUrl });
-    const error = await bad.emails.get("00000000-0000-0000-0000-000000000000").catch((e) => e);
+    const error = await bad.emails
+      .get("00000000-0000-0000-0000-000000000000")
+      .catch((e) => e);
     expect(error).toBeInstanceOf(TomailError);
     expect(error.status).toBe(401);
   });
@@ -61,7 +64,13 @@ describe.runIf(apiKey && from)("against a running Tomail", () => {
     const idempotencyKey = `sdk-test-${Date.now()}`;
 
     const sent = await tomail.emails.send(
-      { from: from!, to, subject, html: "<p>Hello from the SDK</p>", text: "Hello from the SDK" },
+      {
+        from: from!,
+        to,
+        subject,
+        html: "<p>Hello from the SDK</p>",
+        text: "Hello from the SDK",
+      },
       { idempotencyKey },
     );
     expect(sent.status).toBe("QUEUED");

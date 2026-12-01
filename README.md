@@ -23,13 +23,13 @@ const tomail = new Tomail({
 
 If you leave both out, the client reads `TOMAIL_API_KEY` and `TOMAIL_API_URL` from the environment.
 
-| Option | Default | Meaning |
-|---|---|---|
-| `apiKey` | `TOMAIL_API_KEY` | A project API key (`tm_...`) |
-| `baseUrl` | `TOMAIL_API_URL` | Where your Tomail API runs, e.g. `https://tomail.yourdomain.com` |
-| `timeoutMs` | `30000` | Give up on a request after this long |
-| `maxRetries` | `2` | Automatic retries for network errors, timeouts and 5xx |
-| `fetch` | global `fetch` | Your own fetch, e.g. for tests |
+| Option       | Default          | Meaning                                                          |
+| ------------ | ---------------- | ---------------------------------------------------------------- |
+| `apiKey`     | `TOMAIL_API_KEY` | A project API key (`tm_...`)                                     |
+| `baseUrl`    | `TOMAIL_API_URL` | Where your Tomail API runs, e.g. `https://tomail.yourdomain.com` |
+| `timeoutMs`  | `30000`          | Give up on a request after this long                             |
+| `maxRetries` | `2`              | Automatic retries for network errors, timeouts and 5xx           |
+| `fetch`      | global `fetch`   | Your own fetch, e.g. for tests                                   |
 
 ## Send an email
 
@@ -52,7 +52,9 @@ const { id, status } = await tomail.emails.send({
 Every `send()` gets a unique idempotency key, and retries reuse it, so a retry can't create a second email. To also protect against your own code running twice (e.g. a job that restarts), pass a key that describes the email:
 
 ```ts
-await tomail.emails.send(email, { idempotencyKey: `password-reset:${user.id}:${token}` });
+await tomail.emails.send(email, {
+  idempotencyKey: `password-reset:${user.id}:${token}`,
+});
 ```
 
 Sending again with the same key returns the first email instead of a new one.
@@ -87,16 +89,16 @@ try {
 }
 ```
 
-| `type` | `status` | What happened |
-|---|---|---|
-| `"api"` | `400` | Something in the email is wrong; the message says what |
-| `"api"` | `401` | Missing or wrong API key |
-| `"api"` | `403` | Project paused, or the `from` domain isn't verified |
-| `"api"` | `404` | No email with that id in this project |
-| `"api"` | `429` | Daily limit reached, or too many requests |
-| `"api"` | `5xx` | Tomail had a problem (already retried) |
-| `"timeout"` | — | No answer within `timeoutMs` (already retried) |
-| `"network"` | — | Couldn't connect, e.g. wrong `baseUrl` (already retried) |
+| `type`      | `status` | What happened                                            |
+| ----------- | -------- | -------------------------------------------------------- |
+| `"api"`     | `400`    | Something in the email is wrong; the message says what   |
+| `"api"`     | `401`    | Missing or wrong API key                                 |
+| `"api"`     | `403`    | Project paused, or the `from` domain isn't verified      |
+| `"api"`     | `404`    | No email with that id in this project                    |
+| `"api"`     | `429`    | Daily limit reached, or too many requests                |
+| `"api"`     | `5xx`    | Tomail had a problem (already retried)                   |
+| `"timeout"` | —        | No answer within `timeoutMs` (already retried)           |
+| `"network"` | —        | Couldn't connect, e.g. wrong `baseUrl` (already retried) |
 
 ### Retries
 
@@ -112,24 +114,28 @@ Tomail calls your app when something happens to an email. Check that the call re
 ```ts
 import { TomailWebhookError } from "@tomail/sdk";
 
-app.post("/webhooks/tomail", express.raw({ type: "application/json" }), async (req, res) => {
-  try {
-    const event = await tomail.webhooks.verify({
-      payload: req.body,
-      signature: req.header("tomail-signature"),
-      secret: process.env.TOMAIL_WEBHOOK_SECRET!,
-    });
+app.post(
+  "/webhooks/tomail",
+  express.raw({ type: "application/json" }),
+  async (req, res) => {
+    try {
+      const event = await tomail.webhooks.verify({
+        payload: req.body,
+        signature: req.header("tomail-signature"),
+        secret: process.env.TOMAIL_WEBHOOK_SECRET!,
+      });
 
-    if (event.type === "email.bounced") {
-      await markEmailInvalid(event.data.to);
+      if (event.type === "email.bounced") {
+        await markEmailInvalid(event.data.to);
+      }
+
+      res.sendStatus(200);
+    } catch (error) {
+      if (error instanceof TomailWebhookError) return res.sendStatus(400);
+      throw error;
     }
-
-    res.sendStatus(200);
-  } catch (error) {
-    if (error instanceof TomailWebhookError) return res.sendStatus(400);
-    throw error;
-  }
-});
+  },
+);
 ```
 
 **Pass the raw body**, exactly as received. If your framework already parsed the JSON, re-stringifying it can change spacing and break the signature. In Express, use `express.raw()`. In Next.js route handlers, use `await request.text()`. In NestJS, enable `rawBody: true` and use `req.rawBody`.

@@ -70,23 +70,26 @@ export class HttpClient {
     try {
       let response: Response;
       try {
-        response = await this.#options.fetch(`${this.#options.baseUrl}${path}`, {
-          method,
-          headers: {
-            authorization: `Bearer ${this.#options.apiKey}`,
-            accept: "application/json",
-            "user-agent": `tomail-sdk/${VERSION}`,
-            ...(options.body === undefined
-              ? {}
-              : { "content-type": "application/json" }),
-            ...options.headers,
+        response = await this.#options.fetch(
+          `${this.#options.baseUrl}${path}`,
+          {
+            method,
+            headers: {
+              authorization: `Bearer ${this.#options.apiKey}`,
+              accept: "application/json",
+              "user-agent": `tomail-sdk/${VERSION}`,
+              ...(options.body === undefined
+                ? {}
+                : { "content-type": "application/json" }),
+              ...options.headers,
+            },
+            body:
+              options.body === undefined
+                ? undefined
+                : JSON.stringify(options.body),
+            signal: controller.signal,
           },
-          body:
-            options.body === undefined
-              ? undefined
-              : JSON.stringify(options.body),
-          signal: controller.signal,
-        });
+        );
       } catch (cause) {
         throw this.connectionError(controller, cause);
       }

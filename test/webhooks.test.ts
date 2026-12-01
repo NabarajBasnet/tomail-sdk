@@ -21,7 +21,11 @@ const event = {
 };
 const body = JSON.stringify(event);
 
-function sign(payload: string, key = secret, t = Math.floor(Date.now() / 1000)) {
+function sign(
+  payload: string,
+  key = secret,
+  t = Math.floor(Date.now() / 1000),
+) {
   const v1 = createHmac("sha256", key).update(`${t}.${payload}`).digest("hex");
   return `t=${t},v1=${v1}`;
 }
@@ -80,7 +84,11 @@ describe("webhooks.verify()", () => {
   it("rejects re-parsed JSON (must be the raw body)", async () => {
     const pretty = JSON.stringify(event, null, 2);
     await expect(
-      tomail.webhooks.verify({ payload: pretty, signature: sign(body), secret }),
+      tomail.webhooks.verify({
+        payload: pretty,
+        signature: sign(body),
+        secret,
+      }),
     ).rejects.toThrow("raw body");
   });
 
@@ -122,7 +130,11 @@ describe("webhooks.verify()", () => {
 
   it("rejects a missing secret", async () => {
     await expect(
-      tomail.webhooks.verify({ payload: body, signature: sign(body), secret: "" }),
+      tomail.webhooks.verify({
+        payload: body,
+        signature: sign(body),
+        secret: "",
+      }),
     ).rejects.toThrow("secret is missing");
   });
 });
