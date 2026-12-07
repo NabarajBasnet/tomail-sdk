@@ -33,10 +33,10 @@ describe("new Tomail()", () => {
     );
   });
 
-  it("requires a baseUrl", () => {
+  it("defaults to the hosted Tomail API when no baseUrl is given", () => {
     vi.stubEnv("TOMAIL_API_URL", "");
-    expect(() => new Tomail({ apiKey: "tm_test" })).toThrow(
-      "baseUrl is required",
+    expect(new Tomail({ apiKey: "tm_test" }).baseUrl).toBe(
+      "https://tomail-api.fitbinary.com",
     );
   });
 

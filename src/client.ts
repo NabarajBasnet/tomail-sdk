@@ -10,6 +10,7 @@ export interface TomailOptions {
   fetch?: typeof fetch;
 }
 
+const DEFAULT_BASE_URL = "https://tomail-api.fitbinary.com";
 const DEFAULT_TIMEOUT_MS = 30_000;
 const DEFAULT_MAX_RETRIES = 2;
 
@@ -20,16 +21,12 @@ export class Tomail {
 
   constructor(options: TomailOptions = {}) {
     const apiKey = options.apiKey ?? env("TOMAIL_API_KEY");
-    const baseUrl = options.baseUrl ?? env("TOMAIL_API_URL");
+    const baseUrl =
+      options.baseUrl ?? env("TOMAIL_API_URL") ?? DEFAULT_BASE_URL;
 
     if (!apiKey) {
       throw new Error(
         "Tomail: apiKey is required. Pass it or set TOMAIL_API_KEY",
-      );
-    }
-    if (!baseUrl) {
-      throw new Error(
-        "Tomail: baseUrl is required. Pass it or set TOMAIL_API_URL",
       );
     }
 

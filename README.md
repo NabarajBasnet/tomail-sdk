@@ -15,18 +15,15 @@ pnpm add @tomail/sdk
 ```ts
 import { Tomail } from "@tomail/sdk";
 
-const tomail = new Tomail({
-  apiKey: process.env.TOMAIL_API_KEY,
-  baseUrl: process.env.TOMAIL_API_URL,
-});
+const tomail = new Tomail({ apiKey: process.env.TOMAIL_API_KEY });
 ```
 
-If you leave both out, the client reads `TOMAIL_API_KEY` and `TOMAIL_API_URL` from the environment.
+If you leave `apiKey` out, the client reads `TOMAIL_API_KEY` from the environment.
 
-| Option       | Default          | Meaning                                                          |
-| ------------ | ---------------- | ---------------------------------------------------------------- |
-| `apiKey`     | `TOMAIL_API_KEY` | A project API key (`tm_...`)                                     |
-| `baseUrl`    | `TOMAIL_API_URL` | Where your Tomail API runs, e.g. `https://tomail.yourdomain.com` |
+| Option       | Default                                         | Meaning                                                    |
+| ------------ | ----------------------------------------------- | ---------------------------------------------------------- |
+| `apiKey`     | `TOMAIL_API_KEY`                                | A project API key (`tm_...`)                               |
+| `baseUrl`    | `TOMAIL_API_URL`, then `https://tomail-api.fitbinary.com` | Only needed to point at another server, e.g. local dev     |
 | `timeoutMs`  | `30000`          | Give up on a request after this long                             |
 | `maxRetries` | `2`              | Automatic retries for network errors, timeouts and 5xx           |
 | `fetch`      | global `fetch`   | Your own fetch, e.g. for tests                                   |
